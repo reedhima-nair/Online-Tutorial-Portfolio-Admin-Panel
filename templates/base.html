@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dashboard{% endblock %} · {{ site_settings.site_name if site_settings else 'Online Tutorial Portfolio' }}</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<!-- Custom styles -->
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Page loader -->
+<div id="page-loader"><div class="loader-ring"></div></div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo-badge"><i class="fa-solid fa-graduation-cap"></i></div>
+        <span>{{ site_settings.site_name if site_settings else 'Tutorial Portfolio' }}<br><small style="font-weight:400;font-size:.68rem;color:#9CA3AF;">Admin Panel</small></span>
+    </div>
+    <nav class="sidebar-nav">
+        {% macro navlink(endpoint, icon, label, badge=0) %}
+        <a href="{{ url_for(endpoint) }}" class="nav-link {% if request.blueprint == endpoint.split('.')[0] %}active{% endif %}">
+            <i class="{{ icon }}"></i> {{ label }}
+            {% if badge and badge > 0 %}<span class="badge rounded-pill bg-danger badge-count">{{ badge }}</span>{% endif %}
+        </a>
+        {% endmacro %}
+        {{ navlink('dashboard.index', 'fa-solid fa-gauge-high', 'Dashboard') }}
+        {{ navlink('tutorials.index', 'fa-solid fa-book-open', 'Tutorials') }}
+        {{ navlink('categories.index', 'fa-solid fa-layer-group', 'Categories') }}
+        {{ navlink('students.index', 'fa-solid fa-user-graduate', 'Students') }}
+        {{ navlink('comments.index', 'fa-solid fa-comments', 'Comments', pending_comments) }}
+        {{ navlink('contact.index', 'fa-solid fa-envelope', 'Contact Messages', unread_messages) }}
+        {{ navlink('projects.index', 'fa-solid fa-diagram-project', 'Projects') }}
+        {{ navlink('skills.index', 'fa-solid fa-chart-simple', 'Skills') }}
+        {{ navlink('certificates.index', 'fa-solid fa-certificate', 'Certificates') }}
+        {{ navlink('reports.index', 'fa-solid fa-chart-line', 'Reports') }}
+        <hr style="border-color: rgba(255,255,255,.08); margin: .6rem 0;">
+        {{ navlink('settings.index', 'fa-solid fa-gear', 'Settings') }}
+        {{ navlink('profile.index', 'fa-solid fa-circle-user', 'Profile') }}
+        <a href="{{ url_for('auth.logout') }}" class="nav-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center gap-2">
+            <img src="{{ url_for('static', filename=session.get('admin_photo') if session.get('admin_photo') else 'images/default_admin.png') }}"
+                 onerror="this.src='https://ui-avatars.com/api/?background=4F46E5&color=fff&name={{ session.get('admin_name','Admin') }}'"
+                 class="rounded-circle" width="36" height="36" style="object-fit:cover;">
+            <div>
+                <div class="text-white" style="font-size:.85rem; font-weight:600;">{{ session.get('admin_name', 'Admin') }}</div>
+                <div style="font-size:.7rem; color:#9CA3AF;">Administrator</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<div class="main-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+        <button id="sidebarToggle" class="btn btn-sm btn-light d-lg-none"><i class="fa-solid fa-bars"></i></button>
+
+        <form action="{{ url_for('dashboard.global_search') }}" method="get" class="search-box">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-start-0" placeholder="Search tutorials, students, categories...">
+            </div>
+        </form>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <button id="themeToggle" class="btn btn-sm btn-outline-secondary" title="Toggle dark mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fa-regular fa-bell"></i>
+                    {% if pending_comments + unread_messages > 0 %}<span class="badge bg-danger rounded-pill">{{ pending_comments + unread_messages }}</span>{% endif %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ url_for('comments.index') }}"><i class="fa-solid fa-comments me-2"></i>{{ pending_comments }} pending comments</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('contact.index') }}"><i class="fa-solid fa-envelope me-2"></i>{{ unread_messages }} unread messages</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-area fade-in">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="breadcrumb-bar">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Home</a></li>
+                {% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+            </ol>
+        </nav>
+
+        <!-- Flash messages / toasts -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2050;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="toast align-items-center border-0 text-white bg-{{ 'success' if category=='success' else 'danger' if category=='danger' else 'warning' if category=='warning' else 'primary' }}" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">{{ message }}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

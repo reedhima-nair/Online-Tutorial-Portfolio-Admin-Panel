@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Certificates{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Certificates</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Certificates</h4>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCertModal"><i class="fa-solid fa-plus me-1"></i> Add Certificate</button>
+</div>
+
+<div class="row g-3">
+    {% for c in certificates %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card p-3 h-100 hover-lift">
+            {% if c.image %}<img src="{{ url_for('static', filename=c.image) }}" class="rounded mb-2" style="height:150px;width:100%;object-fit:cover;">{% endif %}
+            <h6>{{ c.title }}</h6>
+            <p class="text-muted small mb-1">{{ c.organization }}</p>
+            <p class="text-muted small">{{ c.issue_date }}</p>
+            <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary flex-fill" data-bs-toggle="modal" data-bs-target="#editCertModal{{ c.id }}"><i class="fa-solid fa-pen"></i> Edit</button>
+                <a href="{{ url_for('certificates.delete', cid=c.id) }}" class="btn btn-sm btn-outline-danger confirm-delete"><i class="fa-solid fa-trash"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editCertModal{{ c.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" method="POST" action="{{ url_for('certificates.edit', cid=c.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header"><h5 class="modal-title">Edit Certificate</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Title</label><input type="text" name="title" class="form-control" value="{{ c.title }}" required></div>
+                    <div class="mb-3"><label class="form-label">Organization</label><input type="text" name="organization" class="form-control" value="{{ c.organization or '' }}"></div>
+                    <div class="mb-3"><label class="form-label">Issue Date</label><input type="date" name="issue_date" class="form-control" value="{{ c.issue_date }}"></div>
+                    <div class="mb-3"><label class="form-label">Certificate Image</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save Changes</button></div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted text-center py-4">No certificates added yet.</p>
+    {% endfor %}
+</div>
+{% set extra_qs = '' %}
+{% include "_pagination.html" %}
+
+<div class="modal fade" id="addCertModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('certificates.add') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header"><h5 class="modal-title">Add Certificate</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Title</label><input type="text" name="title" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Organization</label><input type="text" name="organization" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">Issue Date</label><input type="date" name="issue_date" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">Certificate Image</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add Certificate</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

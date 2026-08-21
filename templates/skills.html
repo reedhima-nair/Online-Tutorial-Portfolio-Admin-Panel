@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Skills{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Skills</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Skills</h4>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSkillModal"><i class="fa-solid fa-plus me-1"></i> Add Skill</button>
+</div>
+
+<div class="card p-4">
+    {% for s in skills %}
+    <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">{{ s.name }}</span>
+            <span class="mono">{{ s.percentage }}%
+                <button class="btn btn-sm btn-link p-0 ms-2" data-bs-toggle="modal" data-bs-target="#editSkillModal{{ s.id }}"><i class="fa-solid fa-pen"></i></button>
+                <a href="{{ url_for('skills.delete', sid=s.id) }}" class="btn btn-sm btn-link text-danger p-0 confirm-delete"><i class="fa-solid fa-trash"></i></a>
+            </span>
+        </div>
+        <div class="progress progress-skill"><div class="progress-bar" style="width:{{ s.percentage }}%"></div></div>
+    </div>
+
+    <div class="modal fade" id="editSkillModal{{ s.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" method="POST" action="{{ url_for('skills.edit', sid=s.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header"><h5 class="modal-title">Edit Skill</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Skill Name</label><input type="text" name="name" class="form-control" value="{{ s.name }}" required></div>
+                    <div class="mb-3"><label class="form-label">Percentage</label><input type="number" name="percentage" min="0" max="100" class="form-control" value="{{ s.percentage }}" required></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save</button></div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted text-center py-4 mb-0">No skills added yet.</p>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="addSkillModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('skills.add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header"><h5 class="modal-title">Add Skill</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Skill Name</label><input type="text" name="name" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Percentage</label><input type="number" name="percentage" min="0" max="100" class="form-control" value="50" required></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add Skill</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

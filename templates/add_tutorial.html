@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Add Tutorial{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('tutorials.index') }}">Tutorials</a></li>
+<li class="breadcrumb-item active">Add Tutorial</li>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Add New Tutorial</h4>
+<div class="card p-4">
+    <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" class="form-control" value="{{ form.get('title','') }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <select name="category_id" class="form-select">
+                    <option value="">Select category</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Description</label>
+                <!-- Simple rich-text style toolbar using contenteditable + hidden textarea -->
+                <div class="border rounded">
+                    <div class="btn-toolbar p-2 border-bottom bg-light gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.execCommand('bold')"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.execCommand('italic')"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.execCommand('underline')"><i class="fa-solid fa-underline"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.execCommand('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.execCommand('insertOrderedList')"><i class="fa-solid fa-list-ol"></i></button>
+                    </div>
+                    <div id="descEditor" contenteditable="true" class="p-3" style="min-height:150px;" oninput="document.getElementById('descField').value = this.innerHTML"></div>
+                </div>
+                <textarea id="descField" name="description" class="d-none">{{ form.get('description','') }}</textarea>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Difficulty</label>
+                <select name="difficulty" class="form-select">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Instructor Name</label>
+                <input type="text" name="instructor_name" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Duration</label>
+                <input type="text" name="duration" class="form-control" placeholder="e.g. 3h 30m">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Publish Date</label>
+                <input type="date" name="publish_date" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Tags (comma separated)</label>
+                <input type="text" name="tags" class="form-control" placeholder="python, flask, web">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="Draft">Draft</option>
+                    <option value="Published">Published</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Thumbnail Image</label>
+                <input type="file" name="thumbnail" class="form-control" accept="image/*" data-preview-target="thumbPreview">
+                <img id="thumbPreview" class="thumb-preview mt-2 d-none">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Tutorial Video</label>
+                <input type="file" name="video_file" class="form-control" accept="video/*">
+                <small class="text-muted">MP4, WebM, MOV, or AVI</small>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">PDF Notes</label>
+                <input type="file" name="pdf_file" class="form-control" accept="application/pdf">
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check me-1"></i> Save Tutorial</button>
+            <a href="{{ url_for('tutorials.index') }}" class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

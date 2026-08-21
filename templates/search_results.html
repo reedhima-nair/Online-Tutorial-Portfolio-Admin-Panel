@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Search</li>{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Search results for "{{ query }}"</h4>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6><i class="fa-solid fa-book-open me-1 text-primary"></i> Tutorials</h6>
+            {% for t in results.tutorials %}
+            <a href="{{ url_for('tutorials.view', tid=t.id) }}" class="d-block py-1 border-bottom">{{ t.title }}</a>
+            {% else %}<p class="text-muted small mb-0">No matching tutorials.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6><i class="fa-solid fa-layer-group me-1 text-primary"></i> Categories</h6>
+            {% for c in results.categories %}
+            <a href="{{ url_for('categories.index') }}" class="d-block py-1 border-bottom">{{ c.name }}</a>
+            {% else %}<p class="text-muted small mb-0">No matching categories.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6><i class="fa-solid fa-user-graduate me-1 text-primary"></i> Students</h6>
+            {% for s in results.students %}
+            <a href="{{ url_for('students.view', sid=s.id) }}" class="d-block py-1 border-bottom">{{ s.name }} ({{ s.email }})</a>
+            {% else %}<p class="text-muted small mb-0">No matching students.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6><i class="fa-solid fa-diagram-project me-1 text-primary"></i> Projects</h6>
+            {% for p in results.projects %}
+            <a href="{{ url_for('projects.index') }}" class="d-block py-1 border-bottom">{{ p.title }}</a>
+            {% else %}<p class="text-muted small mb-0">No matching projects.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

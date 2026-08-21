@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Reports</li>{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Reports & Analytics</h4>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Most Viewed Tutorials</h6>
+            <canvas id="viewedChart" height="170"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Most Downloaded Tutorials</h6>
+            <canvas id="downloadedChart" height="170"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Tutorials by Category</h6>
+            <canvas id="categoryChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Student Registrations</h6>
+            <canvas id="registrationChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Monthly Upload Statistics</h6>
+            <canvas id="uploadStatsChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    new Chart(document.getElementById('viewedChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ most_viewed | map(attribute='title') | list | tojson }},
+            datasets: [{ label: 'Views', data: {{ most_viewed | map(attribute='views') | list | tojson }}, backgroundColor: '#4F46E5', borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('downloadedChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ most_downloaded | map(attribute='title') | list | tojson }},
+            datasets: [{ label: 'Downloads', data: {{ most_downloaded | map(attribute='downloads') | list | tojson }}, backgroundColor: '#14B8A6', borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ by_category | map(attribute='category') | list | tojson }},
+            datasets: [{ data: {{ by_category | map(attribute='total') | list | tojson }}, backgroundColor: ['#4F46E5','#14B8A6','#F59E0B','#EF4444','#8B5CF6','#0EA5E9'] }]
+        }
+    });
+
+    new Chart(document.getElementById('registrationChart'), {
+        type: 'line',
+        data: {
+            labels: {{ registrations | map(attribute='month') | list | tojson }},
+            datasets: [{ label: 'Registrations', data: {{ registrations | map(attribute='total') | list | tojson }}, borderColor: '#F59E0B', tension: .35, fill: false }]
+        },
+        options: { plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('uploadStatsChart'), {
+        type: 'line',
+        data: {
+            labels: {{ uploads | map(attribute='month') | list | tojson }},
+            datasets: [{ label: 'Uploads', data: {{ uploads | map(attribute='total') | list | tojson }}, borderColor: '#4F46E5', tension: .35, fill: false }]
+        },
+        options: { plugins: { legend: { display: false } } }
+    });
+</script>
+{% endblock %}

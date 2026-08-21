@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Welcome back, {{ session.get('admin_name', 'Admin') }} 👋</h4>
+
+<div class="row g-3 mb-4">
+    {% set cards = [
+        ('Total Tutorials', total_tutorials, 'fa-solid fa-book-open', '#4F46E5'),
+        ('Total Categories', total_categories, 'fa-solid fa-layer-group', '#14B8A6'),
+        ('Total Students', total_students, 'fa-solid fa-user-graduate', '#F59E0B'),
+        ('Total Comments', total_comments, 'fa-solid fa-comments', '#EF4444'),
+        ('Total Views', total_views, 'fa-solid fa-eye', '#0EA5E9'),
+        ('Total Downloads', total_downloads, 'fa-solid fa-download', '#8B5CF6'),
+    ] %}
+    {% for label, value, icon, color in cards %}
+    <div class="col-6 col-lg-4 col-xl-2">
+        <div class="card stat-card hover-lift h-100">
+            <div class="icon-badge" style="background:{{ color }};"><i class="{{ icon }}"></i></div>
+            <div>
+                <div class="stat-value">{{ value }}</div>
+                <div class="stat-label">{{ label }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Monthly Tutorial Uploads</h6>
+            <canvas id="uploadChart" height="130"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Latest Registered Students</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <tbody>
+                        {% for s in latest_students %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold" style="font-size:.85rem;">{{ s.name }}</div>
+                                <div class="text-muted" style="font-size:.75rem;">{{ s.email }}</div>
+                            </td>
+                            <td class="text-end">
+                                <span class="badge {{ 'badge-soft-success' if s.status=='Active' else 'badge-soft-danger' }}">{{ s.status }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td class="text-muted text-center py-3">No students yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Recent Tutorials</h6>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th></tr></thead>
+                    <tbody>
+                        {% for t in recent_tutorials %}
+                        <tr>
+                            <td>{{ t.title }}</td>
+                            <td>{{ t.category_name or '—' }}</td>
+                            <td><span class="badge {{ 'badge-soft-success' if t.status=='Published' else 'badge-soft-warning' }}">{{ t.status }}</span></td>
+                            <td class="mono">{{ t.views }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-muted text-center py-3">No tutorials yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">Latest Comments</h6>
+            {% for c in latest_comments %}
+            <div class="d-flex mb-3">
+                <i class="fa-solid fa-comment-dots text-primary mt-1 me-2"></i>
+                <div>
+                    <div style="font-size:.85rem;">{{ c.comment[:80] }}{% if c.comment|length > 80 %}…{% endif %}</div>
+                    <div class="text-muted" style="font-size:.72rem;">{{ c.student_name or 'Unknown' }} on "{{ c.tutorial_title or 'Deleted tutorial' }}"</div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-3 mb-0">No comments yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const ctx = document.getElementById('uploadChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels | tojson }},
+            datasets: [{
+                label: 'Tutorials Uploaded',
+                data: {{ chart_values | tojson }},
+                backgroundColor: 'rgba(79,70,229,.75)',
+                borderRadius: 6,
+                maxBarThickness: 34
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+</script>
+{% endblock %}

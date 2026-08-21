@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ tutorial.title }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('tutorials.index') }}">Tutorials</a></li>
+<li class="breadcrumb-item active">{{ tutorial.title }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            {% if tutorial.thumbnail %}
+            <img src="{{ url_for('static', filename=tutorial.thumbnail) }}" class="rounded mb-3" style="max-height:280px; object-fit:cover; width:100%;">
+            {% endif %}
+            <h4>{{ tutorial.title }}</h4>
+            <div class="mb-3">
+                <span class="badge badge-soft-info me-1">{{ tutorial.difficulty }}</span>
+                <span class="badge {{ 'badge-soft-success' if tutorial.status=='Published' else 'badge-soft-warning' }}">{{ tutorial.status }}</span>
+            </div>
+            <div>{{ tutorial.description | safe }}</div>
+
+            {% if tutorial.video_file %}
+            <div class="mt-3">
+                <h6>Video</h6>
+                <video controls class="w-100 rounded" style="max-height:360px;">
+                    <source src="{{ url_for('static', filename=tutorial.video_file) }}">
+                </video>
+            </div>
+            {% endif %}
+            {% if tutorial.pdf_file %}
+            <div class="mt-3">
+                <a href="{{ url_for('static', filename=tutorial.pdf_file) }}" target="_blank" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-file-pdf me-1"></i> View PDF Notes</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card p-4 mt-3">
+            <h6 class="mb-3">Comments ({{ comments|length }})</h6>
+            {% for c in comments %}
+            <div class="d-flex justify-content-between border-bottom py-2">
+                <div>
+                    <div class="fw-semibold" style="font-size:.85rem;">{{ c.student_name or 'Unknown' }}</div>
+                    <div style="font-size:.85rem;">{{ c.comment }}</div>
+                </div>
+                <span class="badge {{ 'badge-soft-success' if c.status=='Approved' else 'badge-soft-danger' if c.status=='Rejected' else 'badge-soft-warning' }}">{{ c.status }}</span>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No comments on this tutorial yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Details</h6>
+            <ul class="list-unstyled mb-0" style="font-size:.88rem;">
+                <li class="mb-2"><strong>Category:</strong> {{ tutorial.category_name or '—' }}</li>
+                <li class="mb-2"><strong>Instructor:</strong> {{ tutorial.instructor_name or '—' }}</li>
+                <li class="mb-2"><strong>Duration:</strong> {{ tutorial.duration or '—' }}</li>
+                <li class="mb-2"><strong>Tags:</strong> {{ tutorial.tags or '—' }}</li>
+                <li class="mb-2"><strong>Publish Date:</strong> {{ tutorial.publish_date or '—' }}</li>
+                <li class="mb-2"><strong>Views:</strong> <span class="mono">{{ tutorial.views }}</span></li>
+                <li class="mb-2"><strong>Downloads:</strong> <span class="mono">{{ tutorial.downloads }}</span></li>
+            </ul>
+        </div>
+        <div class="d-grid gap-2 mt-3">
+            <a href="{{ url_for('tutorials.edit', tid=tutorial.id) }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen me-1"></i> Edit Tutorial</a>
+            <a href="{{ url_for('tutorials.index') }}" class="btn btn-light btn-sm">Back to List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Contact Messages{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Contact Messages</li>{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Contact Messages</h4>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th></th><th>Name</th><th>Email</th><th>Subject</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for m in messages %}
+                <tr class="{{ 'fw-semibold' if not m.is_read }}">
+                    <td>{% if not m.is_read %}<span class="badge bg-primary">New</span>{% endif %}</td>
+                    <td>{{ m.name }}</td>
+                    <td>{{ m.email }}</td>
+                    <td>
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#msgModal{{ m.id }}">{{ m.subject or '(no subject)' }}</a>
+                    </td>
+                    <td class="text-muted">{{ m.created_at.strftime('%d %b %Y') if m.created_at }}</td>
+                    <td class="text-end">
+                        {% if not m.is_read %}
+                        <a href="{{ url_for('contact.mark_read', mid=m.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-envelope-open"></i></a>
+                        {% endif %}
+                        <a href="{{ url_for('contact.delete', mid=m.id) }}" class="btn btn-sm btn-outline-danger confirm-delete"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="msgModal{{ m.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header"><h6 class="modal-title">{{ m.subject or '(no subject)' }}</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                            <div class="modal-body">
+                                <p class="mb-1"><strong>From:</strong> {{ m.name }} ({{ m.email }})</p>
+                                <p class="mb-3"><strong>Date:</strong> {{ m.created_at.strftime('%d %b %Y, %I:%M %p') if m.created_at }}</p>
+                                <p>{{ m.message }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No messages yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set extra_qs = '' %}
+    {% include "_pagination.html" %}
+</div>
+{% endblock %}

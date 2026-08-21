@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Comments</li>{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Comments Moderation</h4>
+
+<div class="card p-3 mb-3">
+    <form class="row g-2" method="get">
+        <div class="col-md-3">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                <option value="Pending" {% if status=='Pending' %}selected{% endif %}>Pending</option>
+                <option value="Approved" {% if status=='Approved' %}selected{% endif %}>Approved</option>
+                <option value="Rejected" {% if status=='Rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Tutorial</th><th>Student</th><th>Comment</th><th>Date</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for c in comments %}
+                <tr>
+                    <td>{{ c.tutorial_title or 'Deleted' }}</td>
+                    <td>{{ c.student_name or 'Unknown' }}</td>
+                    <td style="max-width:280px;">{{ c.comment[:80] }}{% if c.comment|length>80 %}…{% endif %}</td>
+                    <td class="text-muted">{{ c.created_at.strftime('%d %b %Y') if c.created_at }}</td>
+                    <td><span class="badge {{ 'badge-soft-success' if c.status=='Approved' else 'badge-soft-danger' if c.status=='Rejected' else 'badge-soft-warning' }}">{{ c.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('comments.approve', cid=c.id) }}" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-check"></i></a>
+                        <a href="{{ url_for('comments.reject', cid=c.id) }}" class="btn btn-sm btn-outline-warning"><i class="fa-solid fa-xmark"></i></a>
+                        <a href="{{ url_for('comments.delete', cid=c.id) }}" class="btn btn-sm btn-outline-danger confirm-delete"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No comments found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set extra_qs = 'status=' ~ status ~ '&' %}
+    {% include "_pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Categories</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Categories</h4>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+        <i class="fa-solid fa-plus me-1"></i> Add Category
+    </button>
+</div>
+
+<div class="card p-3 mb-3">
+    <form class="row g-2" method="get">
+        <div class="col-md-6">
+            <input type="text" name="search" class="form-control" placeholder="Search categories..." value="{{ search }}">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100" type="submit"><i class="fa-solid fa-filter"></i> Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Image</th><th>Name</th><th>Description</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for c in categories %}
+                <tr>
+                    <td>
+                        {% if c.image %}
+                        <img src="{{ url_for('static', filename=c.image) }}" class="thumb-preview">
+                        {% else %}
+                        <div class="thumb-preview d-flex align-items-center justify-content-center bg-light text-muted"><i class="fa-solid fa-image"></i></div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ c.name }}</td>
+                    <td class="text-muted">{{ (c.description or '')[:60] }}</td>
+                    <td class="text-muted">{{ c.created_at.strftime('%d %b %Y') if c.created_at }}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ c.id }}"><i class="fa-solid fa-pen"></i></button>
+                        <a href="{{ url_for('categories.delete', cat_id=c.id) }}" class="btn btn-sm btn-outline-danger confirm-delete"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+
+                <!-- Edit Modal -->
+                <div class="modal fade" id="editCategoryModal{{ c.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <form class="modal-content" method="POST" action="{{ url_for('categories.edit', cat_id=c.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="modal-header"><h5 class="modal-title">Edit Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                            <div class="modal-body">
+                                <div class="mb-3"><label class="form-label">Category Name</label><input type="text" name="name" class="form-control" value="{{ c.name }}" required></div>
+                                <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3">{{ c.description }}</textarea></div>
+                                <div class="mb-3"><label class="form-label">Category Image</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+                            </div>
+                            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save Changes</button></div>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No categories found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set extra_qs = 'search=' ~ search ~ '&' %}
+    {% include "_pagination.html" %}
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('categories.add') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header"><h5 class="modal-title">Add Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Category Name</label><input type="text" name="name" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+                <div class="mb-3"><label class="form-label">Category Image</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add Category</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

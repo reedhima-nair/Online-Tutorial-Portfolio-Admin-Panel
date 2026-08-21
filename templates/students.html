@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Students</li>{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Students</h4>
+
+<div class="card p-3 mb-3">
+    <form class="row g-2" method="get">
+        <div class="col-md-6"><input type="text" name="search" class="form-control" placeholder="Search by name or email..." value="{{ search }}"></div>
+        <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit"><i class="fa-solid fa-filter"></i></button></div>
+    </form>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td class="fw-semibold">{{ s.name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td class="text-muted">{{ s.registration_date.strftime('%d %b %Y') if s.registration_date }}</td>
+                    <td><span class="badge {{ 'badge-soft-success' if s.status=='Active' else 'badge-soft-danger' }}">{{ s.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('students.view', sid=s.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-eye"></i></a>
+                        <a href="{{ url_for('students.toggle_status', sid=s.id) }}" class="btn btn-sm btn-outline-warning" title="Activate/Block"><i class="fa-solid fa-user-lock"></i></a>
+                        <a href="{{ url_for('students.delete', sid=s.id) }}" class="btn btn-sm btn-outline-danger confirm-delete"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No students found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set extra_qs = 'search=' ~ search ~ '&' %}
+    {% include "_pagination.html" %}
+</div>
+{% endblock %}

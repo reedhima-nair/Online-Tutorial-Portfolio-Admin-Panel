@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Tutorials{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Tutorials</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Tutorials</h4>
+    <a href="{{ url_for('tutorials.add') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i> Add Tutorial</a>
+</div>
+
+<div class="card p-3 mb-3">
+    <form class="row g-2" method="get">
+        <div class="col-md-4">
+            <input type="text" name="search" class="form-control" placeholder="Search by title..." value="{{ search }}">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if category_id|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="Published" {% if status=='Published' %}selected{% endif %}>Published</option>
+                <option value="Draft" {% if status=='Draft' %}selected{% endif %}>Draft</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="difficulty" class="form-select">
+                <option value="">All Levels</option>
+                <option value="Beginner" {% if difficulty=='Beginner' %}selected{% endif %}>Beginner</option>
+                <option value="Intermediate" {% if difficulty=='Intermediate' %}selected{% endif %}>Intermediate</option>
+                <option value="Advanced" {% if difficulty=='Advanced' %}selected{% endif %}>Advanced</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button class="btn btn-outline-secondary w-100" type="submit"><i class="fa-solid fa-filter"></i></button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Thumbnail</th><th>Title</th><th>Category</th><th>Difficulty</th><th>Status</th><th>Views</th><th>Downloads</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for t in tutorials %}
+                <tr>
+                    <td>
+                        {% if t.thumbnail %}
+                        <img src="{{ url_for('static', filename=t.thumbnail) }}" class="thumb-preview">
+                        {% else %}
+                        <div class="thumb-preview d-flex align-items-center justify-content-center bg-light text-muted"><i class="fa-solid fa-image"></i></div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ t.title }}</td>
+                    <td>{{ t.category_name or '—' }}</td>
+                    <td><span class="badge badge-soft-info">{{ t.difficulty }}</span></td>
+                    <td><span class="badge {{ 'badge-soft-success' if t.status=='Published' else 'badge-soft-warning' }}">{{ t.status }}</span></td>
+                    <td class="mono">{{ t.views }}</td>
+                    <td class="mono">{{ t.downloads }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('tutorials.view', tid=t.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-eye"></i></a>
+                        <a href="{{ url_for('tutorials.edit', tid=t.id) }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a>
+                        <a href="{{ url_for('tutorials.delete', tid=t.id) }}" class="btn btn-sm btn-outline-danger confirm-delete"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No tutorials found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set extra_qs = 'search=' ~ search ~ '&category=' ~ category_id ~ '&status=' ~ status ~ '&difficulty=' ~ difficulty ~ '&' %}
+    {% include "_pagination.html" %}
+</div>
+{% endblock %}
